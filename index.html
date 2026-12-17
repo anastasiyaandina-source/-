@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новогоднее пожелание</title>
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:radial-gradient(circle at 20% 10%,#1e3a8a 0%,#0b1a3a 50%,#050a1a 100%);
+    color:#fff;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    min-height:100vh;
+    padding:120px 24px 250px;
+    text-align:center;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  /* === ЗВЁЗДЫ === */
+  .stars{
+    position:fixed;
+    top:110px;left:0;right:0;bottom:0;
+    pointer-events:none;
+    z-index:0;
+    overflow:hidden;
+  }
+  .star{
+    position:absolute;
+    background:#fff;
+    border-radius:50%;
+    box-shadow:0 0 3px rgba(255,255,255,.85), 0 0 6px rgba(200,220,255,.5);
+    animation:starTwinkle 3s ease-in-out infinite;
+  }
+  @keyframes starTwinkle{
+    0%,100%{opacity:0.25;}
+    50%{opacity:1;}
+  }
+
+  /* === СНЕГОПАД (canvas) === */
+  .snow-canvas{
+    position:fixed;
+    top:0;left:0;
+    width:100%;height:100%;
+    pointer-events:none;
+    z-index:2;
+  }
+
+  /* === ЛУНА === */
+  .moon{
+    position:fixed;
+    top:140px;
+    right:8%;
+    width:70px;height:70px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#fff5d0,#ffd36b 55%,#ffb84a 100%);
+    box-shadow:
+      0 0 24px #ffd36b,
+      0 0 48px rgba(255,211,107,.45),
+      0 0 90px rgba(255,211,107,.25);
+    z-index:1;
+    pointer-events:none;
+  }
+
+  /* === ДЕРЕВНЯ === */
+  .village{
+    position:fixed;
+    bottom:0;left:0;
+    width:100%;
+    height:240px;
+    z-index:3;
+    pointer-events:none;
+    display:block;
+    overflow:visible;
+  }
+  .village .window{
+    filter:drop-shadow(0 0 3px rgba(255,211,107,.9));
+  }
+
+  /* Дым из труб */
+  .smoke{
+    transform-box:fill-box;
+    transform-origin:center;
+    animation:smokeRise 3s ease-out infinite;
+    pointer-events:none;
+  }
+  @keyframes smokeRise{
+    0%   { transform:translateY(0) scale(0.5);  opacity:0.75; }
+    100% { transform:translateY(-55px) scale(2.2); opacity:0; }
+  }
+
+  /* Огоньки на ёлках */
+  .tree-light{
+    filter:drop-shadow(0 0 2.5px rgba(255,255,255,.95));
+    animation:lightPulse 1.8s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes lightPulse{
+    0%,100%{ opacity:0.35; }
+    50%    { opacity:1; }
+  }
+
+  /* === ГИРЛЯНДА === */
+  .garland{
+    position:fixed;
+    top:0;left:0;right:0;
+    height:100px;
+    pointer-events:none;
+    z-index:100;
+    display:flex;
+    justify-content:space-around;
+    align-items:flex-start;
+    padding:20px 10px 0;
+  }
+  .garland::before{
+    content:'';
+    position:absolute;
+    top:20px;left:0;right:0;
+    height:2px;
+    background:linear-gradient(90deg,transparent,#3a3a5a 5%,#3a3a5a 95%,transparent);
+    z-index:0;
+  }
+  .bulb{
+    position:relative;
+    width:14px;
+    height:22px;
+    border-radius:50% 50% 50% 50% / 55% 55% 45% 45%;
+    background:var(--c);
+    box-shadow:
+      0 0 8px var(--c),
+      0 0 16px var(--c),
+      0 0 24px var(--c);
+    transform:translateY(var(--y,0px));
+    animation:twinkle 2.2s ease-in-out infinite;
+    animation-delay:calc(var(--i,0) * 0.15s);
+    flex-shrink:0;
+    z-index:1;
+  }
+  .bulb::before{
+    content:'';
+    position:absolute;
+    bottom:100%;
+    left:50%;
+    transform:translateX(-50%);
+    width:2px;
+    height:var(--y,0px);
+    background:#3a3a5a;
+  }
+  .bulb::after{
+    content:'';
+    position:absolute;
+    top:3px;left:50%;
+    transform:translateX(-50%);
+    width:4px;height:6px;
+    border-radius:50%;
+    background:rgba(255,255,255,.7);
+    filter:blur(1px);
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:1;filter:brightness(1.2);}
+    50%{opacity:0.5;filter:brightness(0.8);}
+  }
+
+  /* === КАРТОЧКА === */
+  .card{
+    position:relative;
+    z-index:10;
+    background:rgba(255,255,255,0.07);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:24px;
+    padding:48px 36px;
+    max-width:640px;width:100%;
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    box-shadow:0 20px 60px rgba(0,0,0,.4);
+    animation:fadeIn .6s ease both;
+  }
+  @keyframes fadeIn{
+    from{opacity:0;transform:translateY(10px);}
+    to{opacity:1;transform:none;}
+  }
+  .emoji{
+    font-size:56px;margin-bottom:16px;display:block;
+  }
+  .wish{
+    font-size:clamp(22px,4.5vw,34px);
+    line-height:1.35;font-weight:600;
+    background:linear-gradient(90deg,#ffd36b,#ff9f6b,#ffd36b);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+
+  /* === ФУТЕР === */
+  footer{
+    margin-top:24px;
+    position:relative;z-index:10;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    align-items:center;
+  }
+  .footer-holiday{
+    color:#94a3b8;
+    font-size:13px;
+    letter-spacing:0.3px;
+  }
+  .footer-team{
+    font-size:14px;
+    font-weight:600;
+    letter-spacing:0.4px;
+    background:linear-gradient(90deg,#ffd36b,#ff9f6b,#ffd36b);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    filter:drop-shadow(0 0 10px rgba(255,211,107,.35));
+  }
+
+  @media (max-width: 600px){
+    body{padding:120px 16px 220px;}
+    .moon{width:50px;height:50px;top:130px;right:20px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<canvas id="snow" class="snow-canvas"></canvas>
+<div class="moon"></div>
+
+<div class="garland">
+  <div class="bulb" style="--c:#ff4d4d; --i:0;  --y:4px"></div>
+  <div class="bulb" style="--c:#ffd93d; --i:1;  --y:11px"></div>
+  <div class="bulb" style="--c:#4dff88; --i:2;  --y:16px"></div>
+  <div class="bulb" style="--c:#4da6ff; --i:3;  --y:20px"></div>
+  <div class="bulb" style="--c:#ff8ce0; --i:4;  --y:20px"></div>
+  <div class="bulb" style="--c:#ff4d4d; --i:5;  --y:16px"></div>
+  <div class="bulb" style="--c:#ffd93d; --i:6;  --y:11px"></div>
+  <div class="bulb" style="--c:#4dff88; --i:7;  --y:4px"></div>
+  <div class="bulb" style="--c:#4da6ff; --i:8;  --y:11px"></div>
+  <div class="bulb" style="--c:#ff8ce0; --i:9;  --y:16px"></div>
+  <div class="bulb" style="--c:#ff4d4d; --i:10; --y:20px"></div>
+  <div class="bulb" style="--c:#ffd93d; --i:11; --y:20px"></div>
+  <div class="bulb" style="--c:#4dff88; --i:12; --y:16px"></div>
+  <div class="bulb" style="--c:#4da6ff; --i:13; --y:11px"></div>
+  <div class="bulb" style="--c:#ff8ce0; --i:14; --y:4px"></div>
+</div>
+
+<svg id="village" class="village"></svg>
+
+<div class="card">
+  <span class="emoji">🎄</span>
+  <div class="wish" id="wish">Загружаем пожелание…</div>
+</div>
+<footer>
+  <div class="footer-holiday">С Новым годом! 🎁</div>
+  <div class="footer-team">Команда Безналичных решений</div>
+</footer>
+
+<script>
+/* ===== Пожелания ===== */
+const WISHES = [
+  "Счастья и радости в новом году!",
+  "Пусть все мечты сбудутся!",
+  "Здоровья и благополучия вам и вашим близким!",
+  "Удачи во всех начинаниях!",
+  "Пусть дом будет полной чашей!",
+  "Любви и взаимопонимания!",
+  "Успехов в работе и учёбе!",
+  "Пусть каждый день приносит радость!",
+  "Мира и добра вашей семье!",
+  "Пусть близкие будут здоровы!",
+  "Исполнения самых заветных желаний!",
+  "Пусть новый год будет щедрым на подарки!",
+  "Ярких впечатлений и незабываемых путешествий!",
+  "Пусть удача всегда будет рядом!",
+  "Тепла и уюта в доме!",
+  "Верных друзей и надёжных людей рядом!",
+  "Пусть всё задуманное сбудется!",
+  "Новых возможностей и перспектив!",
+  "Пусть сердце будет спокойным!",
+  "Радости в каждом мгновении!",
+  "Пусть год принесёт только хорошие новости!",
+  "Крепкого здоровья и долголетия!",
+  "Пусть работа приносит удовольствие!",
+  "Семейного счастья и гармонии!",
+  "Пусть дети радуют успехами!",
+  "Финансового благополучия!",
+  "Пусть исполнятся все планы!",
+  "Светлых и добрых дней!",
+  "Пусть друзья всегда будут рядом!",
+  "Мира в душе и в мире!",
+  "Новых ярких знакомств!",
+  "Пусть улыбка не сходит с лица!",
+  "Вкусных праздников и приятных застолий!",
+  "Пусть сбудутся самые смелые мечты!",
+  "Душевного спокойствия!",
+  "Пусть год будет полон сюрпризов!",
+  "Успеха в карьере и бизнесе!",
+  "Мудрости и терпения!",
+  "Пусть погода радует солнечными днями!",
+  "Вдохновения и творческих успехов!",
+  "Пусть все начинания принесут плоды!",
+  "Добрых соседей и хороших попутчиков!",
+  "Пусть сбываются давние мечты!",
+  "Гармонии и баланса!",
+  "Пусть в доме всегда будет тепло!",
+  "Крепкой дружбы и верных решений!",
+  "Пусть каждый день будет поводом для улыбки!",
+  "Здоровья родителям и детям!",
+  "Пусть год подарит много поводов для гордости!",
+  "Счастья в каждом новом дне!",
+  "Пусть жизнь будет яркой и насыщенной!",
+  "Терпения и стойкости!",
+  "Пусть все дороги ведут к счастью!",
+  "Новых побед и достижений!",
+  "Пусть год будет успешным во всём!",
+  "Уюта, тепла и радости!",
+  "Пусть рядом будут только искренние люди!",
+  "Светлых мыслей и добрых поступков!",
+  "Пусть год запомнится только хорошим!",
+  "Разнообразия и новых впечатлений!",
+  "Пусть слова совпадают с делами!",
+  "Больше поводов для смеха и радости!",
+  "Пусть удача сопутствует во всём!",
+  "Смелости в мечтах и планах!",
+  "Пусть новый год станет лучшим!",
+  "Ясных целей и больших перспектив!",
+  "Пусть каждый день приносит что-то новое!",
+  "Спокойствия и уверенности в завтрашнем дне!",
+  "Пусть все близкие будут рядом!",
+  "Пусть мечты станут реальностью!",
+  "Неожиданных приятных сюрпризов!",
+  "Пусть жизнь бьёт ключом!",
+  "Крепкого иммунитета и хорошего настроения!",
+  "Пусть все трудности обойдут стороной!",
+  "Яркого, доброго, счастливого года!",
+  "Пусть время, потраченное на себя, радует!",
+  "Гармонии с собой и с миром!",
+  "Пусть каждый день будет наполнен смыслом!",
+  "Сладких моментов и приятных воспоминаний!",
+  "Пусть год оправдает все ожидания!",
+  "Энергии и сил для новых свершений!",
+  "Пусть улыбки близких согревают круглый год!",
+  "Здоровья, счастья, любви и удачи!",
+  "Пусть дом наполнится смехом и радостью!",
+  "Успехов и признания в делах!",
+  "Пусть всё хорошее сбудется!",
+  "Мирного неба и спокойствия!",
+  "Пусть мечты приведут за собой счастье!",
+  "Заботы, тепла и понимания!",
+  "Пусть новый год откроет новые двери!",
+  "Надёжного плеча рядом и счастья!",
+  "Пусть жизнь только радует!",
+  "Цветов, подарков и праздника!",
+  "Пусть всё плохое останется в старом году!",
+  "Больших и маленьких радостей!",
+  "Пусть год подарит новые горизонты!",
+  "Здоровья телу и спокойствия душе!",
+  "Пусть дети будут счастливы!",
+  "Пусть дружба становится только крепче!",
+  "Ясности ума и лёгкости на подъём!",
+  "Пусть хобби радует и вдохновляет!",
+  "Нежности, заботы и любви!",
+  "Пусть жизнь будет полна приятных мгновений!",
+  "Пусть все мечты станут планами, а планы — реальностью!",
+  "Удачных решений и правильных путей!",
+  "Пусть новый год будет добрее к вам!",
+  "Счастливого, мирного, доброго года!",
+  "Пусть каждый день приносит маленькое чудо!",
+  "Больших успехов и маленьких радостей!",
+  "Пусть всё получится так, как задумано!"
+];
+
+document.getElementById('wish').textContent =
+  WISHES[Math.floor(Math.random() * WISHES.length)];
+
+/* ===== ЗВЁЗДЫ ===== */
+function buildStars(){
+  const el = document.getElementById('stars');
+  el.innerHTML = '';
+  const count = 70;
+  for (let i = 0; i < count; i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = 1 + Math.random() * 2.5;
+    s.style.width = size.toFixed(1) + 'px';
+    s.style.height = size.toFixed(1) + 'px';
+    s.style.left = (Math.random() * 100).toFixed(2) + '%';
+    s.style.top = (Math.random() * 100).toFixed(2) + '%';
+    s.style.animationDelay = (Math.random() * 3).toFixed(2) + 's';
+    s.style.animationDuration = (2 + Math.random() * 3).toFixed(2) + 's';
+    el.appendChild(s);
+  }
+}
+buildStars();
+
+/* ===== СНЕГОПАД ===== */
+const snowCanvas = document.getElementById('snow');
+const sctx = snowCanvas.getContext('2d');
+let flakes = [];
+
+function resizeSnow(){
+  snowCanvas.width = window.innerWidth;
+  snowCanvas.height = window.innerHeight;
+}
+
+function initSnow(){
+  resizeSnow();
+  const count = Math.min(220, Math.floor(snowCanvas.width * snowCanvas.height / 9000));
+  flakes = [];
+  for (let i = 0; i < count; i++){
+    flakes.push({
+      x: Math.random() * snowCanvas.width,
+      y: Math.random() * snowCanvas.height,
+      r: 0.5 + Math.random() * 2.5,
+      speed: 0.3 + Math.random() * 1.4,
+      drift: (Math.random() - 0.5) * 0.6,
+      wobble: Math.random() * Math.PI * 2,
+      wobbleSpeed: 0.01 + Math.random() * 0.03,
+      opacity: 0.3 + Math.random() * 0.7
+    });
+  }
+}
+
+function drawSnow(){
+  sctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+  for (const f of flakes){
+    sctx.beginPath();
+    sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    sctx.fillStyle = `rgba(255,255,255,${f.opacity})`;
+    sctx.fill();
+
+    f.wobble += f.wobbleSpeed;
+    f.y += f.speed;
+    f.x += f.drift + Math.sin(f.wobble) * 0.4;
+
+    if (f.y > snowCanvas.height + 5){
+      f.y = -5;
+      f.x = Math.random() * snowCanvas.width;
+    }
+    if (f.x > snowCanvas.width + 5) f.x = -5;
+    if (f.x < -5) f.x = snowCanvas.width + 5;
+  }
+  requestAnimationFrame(drawSnow);
+}
+
+initSnow();
+drawSnow();
+
+/* ===== ЗАСНЕЖЕННАЯ ДЕРЕВНЯ ===== */
+function buildVillage(){
+  const svg = document.getElementById('village');
+  const W = Math.max(window.innerWidth, 800);
+  const H = 240;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+
+  const baseY = H - 25;
+  const snowColor = '#dce8ff';
+  const darkColor = '#02060e';
+  const lightColors = ['#ff4d4d','#ffd93d','#4dff88','#4da6ff','#ff8ce0'];
+
+  let html = '';
+
+  // --- Расставляем дома и ёлки ---
+  const items = [];
+  let x = -40;
+  while (x < W + 40) {
+    const r = Math.random();
+    if (r < 0.65) {
+      const hw = 45 + Math.random() * 55;
+      const hh = 32 + Math.random() * 25;
+      const rh = 20 + Math.random() * 15;
+      items.push({type: 'house', x, w: hw, h: hh, roofH: rh});
+      x += hw + 12 + Math.random() * 28;
+    } else if (r < 0.9) {
+      const th = 50 + Math.random() * 45;
+      const tw = 28 + Math.random() * 22;
+      items.push({type: 'tree', x, w: tw, h: th});
+      x += tw + 6 + Math.random() * 12;
+    } else {
+      x += 15 + Math.random() * 20;
+    }
+  }
+
+  // --- ЗАБОР ---
+  for (let fx = 0; fx < W; fx += 14){
+    const postTop = baseY - 20;
+    html += `<rect x="${fx}" y="${postTop}" width="2" height="20" fill="${darkColor}"/>`;
+    html += `<rect x="${fx - 1}" y="${postTop - 3}" width="4" height="4"
+             fill="${snowColor}" opacity="0.88" rx="1"/>`;
+  }
+  html += `<rect x="0" y="${baseY - 15}" width="${W}" height="2" fill="${darkColor}"/>`;
+  html += `<rect x="0" y="${baseY - 8}"  width="${W}" height="2" fill="${darkColor}"/>`;
+
+  // --- Дома и ёлки ---
+  for (const it of items) {
+    if (it.type === 'house') {
+      const {x, w, h, roofH} = it;
+      const wallTop = baseY - h;
+      const peakY = wallTop - roofH;
+      const overhang = 7;
+
+      html += `<rect x="${x}" y="${wallTop}" width="${w}" height="${h}" fill="${darkColor}"/>`;
+      html += `<polygon points="${x - overhang},${wallTop} ${x + w/2},${peakY} ${x + w + overhang},${wallTop}" fill="${darkColor}"/>`;
+      html += `<polyline points="${x - overhang},${wallTop} ${x + w/2},${peakY} ${x + w + overhang},${wallTop}"
+               stroke="${snowColor}" stroke-width="5" fill="none"
+               stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>`;
+
+      if (Math.random() < 0.75) {
+        const chX = x + w * (0.25 + Math.random() * 0.5);
+        const chW = 9;
+        const chH = 22;
+        const chTop = peakY - 4;
+
+        html += `<rect x="${chX}" y="${chTop}" width="${chW}" height="${chH}" fill="${darkColor}"/>`;
+        html += `<rect x="${chX - 1}" y="${chTop - 4}" width="${chW + 2}" height="5"
+                 fill="${snowColor}" opacity="0.88" rx="2"/>`;
+
+        const cxSmoke = chX + chW / 2;
+        const cySmoke = chTop - 10;
+        for (let s = 0; s < 3; s++){
+          const dur = (2.6 + Math.random() * 1.2).toFixed(2);
+          const delay = (s * dur / 3 + Math.random() * 0.3).toFixed(2);
+          html += `<ellipse class="smoke"
+                    cx="${cxSmoke}" cy="${cySmoke}"
+                    rx="${4 + Math.random() * 2}" ry="${5 + Math.random() * 2}"
+                    fill="#c9d6e8" opacity="0"
+                    style="animation-duration:${dur}s; animation-delay:${delay}s;"/>`;
+        }
+      }
+
+      const cols = Math.max(1, Math.floor(w / 25));
+      const rows = Math.max(1, Math.floor(h / 25));
+      const cellW = w / (cols + 1);
+      const cellH = h / (rows + 1);
+      const winW = 9, winH = 11;
+
+      for (let rr = 0; rr < rows; rr++) {
+        for (let cc = 0; cc < cols; cc++) {
+          if (Math.random() < 0.8) {
+            const wx = x + cellW * (cc + 1) - winW / 2;
+            const wy = wallTop + cellH * (rr + 1) - winH / 2;
+            const op = 0.75 + Math.random() * 0.25;
+            html += `<rect class="window" x="${wx}" y="${wy}" width="${winW}" height="${winH}"
+                     fill="#ffd36b" opacity="${op.toFixed(2)}"/>`;
+          }
+        }
+      }
+    } else {
+      const {x, w, h} = it;
+      const cx = x + w / 2;
+      const trunkH = 10;
+      const foliageH = h - trunkH;
+      const layers = 3;
+
+      html += `<rect x="${cx - 3}" y="${baseY - trunkH}" width="6" height="${trunkH}" fill="${darkColor}"/>`;
+
+      for (let i = 0; i < layers; i++) {
+        const layerBottom = baseY - trunkH - (foliageH / layers) * i * 0.85;
+        const layerTop = layerBottom - (foliageH / layers) * 1.35;
+        const layerW = w * (1 - i * 0.28);
+
+        html += `<polygon points="${cx - layerW/2},${layerBottom} ${cx},${layerTop} ${cx + layerW/2},${layerBottom}"
+                 fill="${darkColor}"/>`;
+        html += `<polyline points="${cx - layerW/2},${layerBottom} ${cx},${layerTop} ${cx + layerW/2},${layerBottom}"
+                 stroke="${snowColor}" stroke-width="3.5" fill="none"
+                 stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>`;
+
+        const lightCount = 4;
+        for (let j = 0; j < lightCount; j++){
+          const t = 0.2 + Math.random() * 0.6;
+          const ly = layerTop + t * (layerBottom - layerTop);
+          const localW = layerW * t;
+          const lx = cx + (Math.random() - 0.5) * localW * 0.8;
+          const color = lightColors[Math.floor(Math.random() * lightColors.length)];
+          const delay = (Math.random() * 2).toFixed(2);
+          const dur = (1.4 + Math.random() * 1.2).toFixed(2);
+          html += `<circle class="tree-light" cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}"
+                   r="1.8" fill="${color}"
+                   style="animation-delay:${delay}s; animation-duration:${dur}s;"/>`;
+        }
+      }
+    }
+  }
+
+  // --- Сугробы ---
+  const groundY = baseY;
+  const groundPath =
+    `M0,${groundY} ` +
+    `Q${W*0.10},${groundY - 8} ${W*0.20},${groundY - 3} ` +
+    `T${W*0.40},${groundY - 6} ` +
+    `T${W*0.55},${groundY - 2} ` +
+    `T${W*0.75},${groundY - 7} ` +
+    `T${W},${groundY - 4} ` +
+    `L${W},${H} L0,${H} Z`;
+
+  html += `<path d="${groundPath}" fill="#0f2540"/>`;
+
+  const snowEdge =
+    `M0,${groundY} ` +
+    `Q${W*0.10},${groundY - 8} ${W*0.20},${groundY - 3} ` +
+    `T${W*0.40},${groundY - 6} ` +
+    `T${W*0.55},${groundY - 2} ` +
+    `T${W*0.75},${groundY - 7} ` +
+    `T${W},${groundY - 4}`;
+
+  html += `<path d="${snowEdge}" stroke="${snowColor}" stroke-width="2"
+           fill="none" opacity="0.55" stroke-linecap="round"/>`;
+
+  svg.innerHTML = html;
+}
+
+buildVillage();
+
+/* ===== Ресайз ===== */
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    initSnow();
+    buildStars();
+    buildVillage();
+  }, 150);
+});
+</script>
+</body>
+</html>
